@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NutriLens — AI Food & Nutrition Analyser</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #2d6a4f;
+    --green-mid: #52b788;
+    --green-light: #d8f3dc;
+    --green-pale: #f0faf3;
+    --amber: #e07a1f;
+    --amber-light: #fdf0e3;
+    --dark: #0f1f16;
+    --dark2: #1a3025;
+    --muted: #6b8f71;
+    --cream: #f8fdf9;
+    --white: #ffffff;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --blue: #1a6b8a;
+    --blue-light: #e3f4fa;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--dark);
+    padding: 1.4rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--green-mid);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    color: var(--white);
+  }
+  .logo-text span { color: var(--green-mid); font-style: italic; }
+
+  nav { display: flex; align-items: center; gap: 2rem; }
+
+  nav a {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+    font-weight: 400;
+  }
+  nav a:hover { color: var(--white); }
+  nav a.active { color: var(--green-mid); }
+
+  .nav-cta {
+    padding: 0.5rem 1.3rem;
+    background: var(--green-mid);
+    color: var(--dark) !important;
+    border-radius: 8px;
+    font-weight: 600 !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: #3da472 !important; }
+
+  /* ── Hero ── */
+  .hero {
+    background: var(--dark2);
+    padding: 6rem 3rem 5rem;
+    position: relative;
+    overflow: hidden;
+    min-height: 540px;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-bg-circle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero-bg-circle:nth-child(1) {
+    width: 500px; height: 500px;
+    top: -100px; right: -100px;
+    background: radial-gradient(circle, rgba(82,183,136,0.12) 0%, transparent 65%);
+  }
+  .hero-bg-circle:nth-child(2) {
+    width: 300px; height: 300px;
+    bottom: -80px; left: 20%;
+    background: radial-gradient(circle, rgba(82,183,136,0.06) 0%, transparent 70%);
+  }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green-mid);
+    margin-bottom: 1.2rem;
+    font-weight: 500;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.4rem;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 1.4rem;
+  }
+  .hero h1 em { color: var(--green-mid); font-style: italic; }
+
+  .hero-desc {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 2.2rem;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn-primary {
+    padding: 0.9rem 1.8rem;
+    background: var(--green-mid);
+    color: var(--dark);
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: background 0.2s, transform 0.1s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: #3da472; transform: translateY(-1px); }
+
+  .btn-secondary {
+    padding: 0.9rem 1.8rem;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--muted);
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: border-color 0.2s, color 0.2s;
+    display: inline-block;
+  }
+  .btn-secondary:hover { border-color: var(--green-mid); color: var(--white); }
+
+  /* Hero visual */
+  .hero-visual {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 2rem;
+  }
+
+  .visual-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .food-detected {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: var(--green-light);
+    border-radius: 12px;
+  }
+  .food-emoji { font-size: 2rem; }
+  .food-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--dark);
+  }
+  .food-conf {
+    font-size: 0.78rem;
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .nutrient-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+
+  .nutrient-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .nutrient-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--white);
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .nutrient-val em { color: var(--green-mid); font-style: normal; font-size: 0.9rem; }
+
+  .nutrient-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Stats ── */
+  .stats {
+    background: var(--dark);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: center;
+    gap: 5rem;
+    flex-wrap: wrap;
+  }
+
+  .stat { text-align: center; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--white);
+    display: block;
+  }
+  .stat-num em { color: var(--green-mid); font-style: normal; }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.3rem;
+  }
+
+  /* ── Section ── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  .section-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.8rem;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    color: var(--dark);
+    margin-bottom: 0.7rem;
+    line-height: 1.2;
+  }
+  .section-title em { color: var(--green); font-style: italic; }
+
+  .section-sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 3rem;
+  }
+
+  /* ── Steps ── */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+  .step {
+    background: var(--white);
+    border: 1px solid #c8e6d0;
+    border-radius: 16px;
+    padding: 2rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .step:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(45,106,79,0.1); }
+
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--green-light);
+    line-height: 1;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .step-icon {
+    width: 44px; height: 44px;
+    background: var(--green-light);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.2rem;
+    font-size: 1.3rem;
+  }
+
+  .step h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--dark);
+    margin-bottom: 0.6rem;
+  }
+
+  .step p { font-size: 0.875rem; color: var(--muted); line-height: 1.7; }
+
+  /* ── Categories ── */
+  .categories-bg { background: var(--green-pale); padding: 5rem 0; }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  .cat-card {
+    background: var(--white);
+    border: 1px solid #c8e6d0;
+    border-radius: 14px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .cat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(45,106,79,0.12); }
+
+  .cat-emoji { font-size: 2rem; display: block; margin-bottom: 0.7rem; }
+
+  .cat-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--dark);
+  }
+
+  /* ── Nutrients info ── */
+  .nutrients-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+
+  .nut-card {
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+
+  .nut-card.cal { background: var(--amber-light); border: 1px solid #f5c99a; }
+  .nut-card.prot { background: var(--blue-light); border: 1px solid #9fd0e8; }
+  .nut-card.fat { background: var(--red-light); border: 1px solid #f5b8b3; }
+  .nut-card.carb { background: var(--green-light); border: 1px solid #9dd4b0; }
+
+  .nut-icon { font-size: 1.8rem; display: block; margin-bottom: 0.8rem; }
+
+  .nut-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--dark);
+    margin-bottom: 0.4rem;
+  }
+
+  .nut-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── CTA ── */
+  .cta-banner {
+    background: var(--dark2);
+    position: relative;
+    overflow: hidden;
+    padding: 5rem 3rem;
+    text-align: center;
+  }
+  .cta-banner::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 700px; height: 300px;
+    background: radial-gradient(ellipse, rgba(82,183,136,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-banner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    color: var(--white);
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .cta-banner h2 em { color: var(--green-mid); font-style: italic; }
+  .cta-banner p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--dark);
+    padding: 2.5rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-copy { font-size: 0.8rem; color: var(--muted); }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { font-size: 0.8rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--green-mid); }
+
+  .disclaimer {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid #c8e6d0;
+    line-height: 1.6;
+    background: var(--cream);
+  }
+
+  @media (max-width: 900px) {
+    header { padding: 1rem 1.5rem; }
+    nav a:not(.nav-cta) { display: none; }
+    .hero { padding: 4rem 1.5rem; min-height: auto; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .hero h1 { font-size: 2.4rem; }
+    .steps { grid-template-columns: 1fr; }
+    .cat-grid { grid-template-columns: repeat(2, 1fr); }
+    .nutrients-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats { gap: 2.5rem; padding: 2rem 1.5rem; }
+    .cta-banner { padding: 3.5rem 1.5rem; }
+    .cta-banner h2 { font-size: 2rem; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="/" class="logo">
+    <div class="logo-icon">🥗</div>
+    <span class="logo-text">Nutri<span>Lens</span></span>
+  </a>
+  <nav>
+    <a href="/" class="active">Home</a>
+    <a href="/analyse">Analyse</a>
+    <a href="/about">About</a>
+    <a href="/analyse" class="nav-cta">Try Now →</a>
+  </nav>
+</header>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="hero-bg-circle"></div>
+  <div class="hero-inner">
+    <div>
+      <p class="hero-eyebrow">AI-Powered Food Recognition</p>
+      <h1>Know What's<br>On Your <em>Plate.</em></h1>
+      <p class="hero-desc">Upload a photo of any food and NutriLens instantly identifies it using MobileNetV2 deep learning — then gives you full nutritional breakdown: calories, protein, fat, and carbs.</p>
+      <div class="hero-actions">
+        <a href="/analyse" class="btn-primary">Analyse Food →</a>
+        <a href="/about" class="btn-secondary">How it works</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <p class="visual-label">Sample Prediction</p>
+      <div class="food-detected">
+        <span class="food-emoji">🍗</span>
+        <div>
+          <p class="food-name">Chicken (Meat)</p>
+          <p class="food-conf">✓ 94.2% confidence</p>
+        </div>
+      </div>
+      <div class="nutrient-grid">
+        <div class="nutrient-box">
+          <span class="nutrient-val">239<em>kcal</em></span>
+          <span class="nutrient-label">Calories</span>
+        </div>
+        <div class="nutrient-box">
+          <span class="nutrient-val">27<em>g</em></span>
+          <span class="nutrient-label">Protein</span>
+        </div>
+        <div class="nutrient-box">
+          <span class="nutrient-val">14<em>g</em></span>
+          <span class="nutrient-label">Fat</span>
+        </div>
+        <div class="nutrient-box">
+          <span class="nutrient-val">0<em>g</em></span>
+          <span class="nutrient-label">Carbs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat">
+    <span class="stat-num">11</span>
+    <p class="stat-label">Food Categories</p>
+  </div>
+  <div class="stat">
+    <span class="stat-num"><em>MobileNetV2</em></span>
+    <p class="stat-label">AI Model</p>
+  </div>
+  <div class="stat">
+    <span class="stat-num">4</span>
+    <p class="stat-label">Nutrients Tracked</p>
+  </div>
+  <div class="stat">
+    <span class="stat-num">224<em>px</em></span>
+    <p class="stat-label">Input Resolution</p>
+  </div>
+</div>
+
+<!-- How it works -->
+<section class="section">
+  <p class="section-eyebrow">Simple & Instant</p>
+  <h2 class="section-title">How <em>NutriLens</em> Works</h2>
+  <p class="section-sub">Three steps from photo to full nutrition data — powered by MobileNetV2 and a curated nutrition database.</p>
+
+  <div class="steps">
+    <div class="step">
+      <span class="step-num">01</span>
+      <div class="step-icon">📷</div>
+      <h3>Upload a Food Photo</h3>
+      <p>Drag and drop or browse to upload a JPG or PNG image of any food. The clearer the photo, the better the prediction.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">02</span>
+      <div class="step-icon">🧠</div>
+      <h3>AI Identifies the Food</h3>
+      <p>The image is resized to 224×224px, normalised, and fed into our MobileNetV2 model trained on 11 food categories with data augmentation.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">03</span>
+      <div class="step-icon">📊</div>
+      <h3>Get Nutrition Info</h3>
+      <p>The predicted food category is matched to our nutrition database. You instantly see calories, protein, fat, and carbohydrates.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Food categories -->
+<div class="categories-bg">
+  <div class="section" style="padding-top:0; padding-bottom:0;">
+    <p class="section-eyebrow">Supported Foods</p>
+    <h2 class="section-title">11 Food <em>Categories</em></h2>
+    <p class="section-sub">NutriLens recognises these food groups. Upload a photo of any of them to get an instant analysis.</p>
+
+    <div class="cat-grid">
+      <div class="cat-card"><span class="cat-emoji">🍞</span><p class="cat-name">Bread</p></div>
+      <div class="cat-card"><span class="cat-emoji">🧀</span><p class="cat-name">Dairy Product</p></div>
+      <div class="cat-card"><span class="cat-emoji">🍰</span><p class="cat-name">Dessert</p></div>
+      <div class="cat-card"><span class="cat-emoji">🥚</span><p class="cat-name">Egg</p></div>
+      <div class="cat-card"><span class="cat-emoji">🍟</span><p class="cat-name">Fried Food</p></div>
+      <div class="cat-card"><span class="cat-emoji">🍗</span><p class="cat-name">Meat</p></div>
+      <div class="cat-card"><span class="cat-emoji">🍝</span><p class="cat-name">Noodles & Pasta</p></div>
+      <div class="cat-card"><span class="cat-emoji">🍚</span><p class="cat-name">Rice</p></div>
+      <div class="cat-card"><span class="cat-emoji">🦞</span><p class="cat-name">Seafood</p></div>
+      <div class="cat-card"><span class="cat-emoji">🍜</span><p class="cat-name">Soup</p></div>
+      <div class="cat-card"><span class="cat-emoji">🥗</span><p class="cat-name">Vegetable & Fruit</p></div>
+      <div class="cat-card" style="background:var(--green-pale); border-style:dashed;">
+        <span class="cat-emoji">➕</span>
+        <p class="cat-name" style="color:var(--muted);">More coming</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nutrients -->
+<section class="section">
+  <p class="section-eyebrow">What You'll See</p>
+  <h2 class="section-title">Nutrients <em>Tracked</em></h2>
+  <p class="section-sub">Every prediction comes with four key nutritional values pulled from our curated database.</p>
+
+  <div class="nutrients-grid">
+    <div class="nut-card cal">
+      <span class="nut-icon">🔥</span>
+      <p class="nut-name">Calories</p>
+      <p class="nut-desc">Total energy content in kcal. Essential for understanding portion size and daily intake.</p>
+    </div>
+    <div class="nut-card prot">
+      <span class="nut-icon">💪</span>
+      <p class="nut-name">Protein</p>
+      <p class="nut-desc">Grams of protein per serving. Critical for muscle repair, growth, and satiety.</p>
+    </div>
+    <div class="nut-card fat">
+      <span class="nut-icon">🫐</span>
+      <p class="nut-name">Fat</p>
+      <p class="nut-desc">Total fat content in grams. Includes saturated and unsaturated fats combined.</p>
+    </div>
+    <div class="nut-card carb">
+      <span class="nut-icon">⚡</span>
+      <p class="nut-name">Carbohydrates</p>
+      <p class="nut-desc">Grams of carbs. Your body's primary energy source — key for balanced nutrition.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-banner">
+  <h2>Ready to <em>Analyse</em> Your Food?</h2>
+  <p>Upload a food photo and get instant nutrition info in seconds.</p>
+  <a href="/analyse" class="btn-primary" style="font-size:1rem; padding:1rem 2.5rem;">Start Analysing →</a>
+</div>
+
+<p class="disclaimer">
+  ℹ️ Nutritional values are estimated averages from our database and may vary based on preparation method, portion size, and specific ingredients. Not intended as medical dietary advice.
+</p>
+
+<footer>
+  <p class="footer-copy">© 2025 NutriLens · AI Food & Nutrition Analyser</p>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/analyse">Analyse</a>
+    <a href="/about">About</a>
+  </div>
+</footer>
+
+</body>
+</html>
